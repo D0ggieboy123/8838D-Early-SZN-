@@ -50,7 +50,7 @@ void initialize() {
   chassis.opcontrol_curve_default_set(0.0, 0.0);  // Defaults for curve. If using tank, only the first parameter is used. (Comment this line out if you have an SD card!)
 
   l_lift.tare_position();
-  lift_pid.exit_condition_set(80, 50, 300, 150, 500, 500);
+  lift_pid.exit_condition_set(45, 50, 250, 150, 400, 400);
 
   // Set the drive to your own constants from autons.cpp!
   default_constants();
@@ -61,6 +61,9 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
+      // {"Drive Example", drive_example},
+      // {"Match Auto Close", match_close},
+      {"Match Auto Far", match_far},
       /**{"Turn\n\nTurn 3 times.", turn_example},
       {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
       {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
@@ -76,18 +79,18 @@ void initialize() {
       {"Measure Offsets\n\nThis will turn the robot a bunch of times and calculate your offsets for your tracking wheels.", measure_offsets},
       */
       // {"PID lift example for PID tuning", pid_lift_example},
-      {"Skills Autonomous route", skills},
+      // {"Skills Autonomous route", skills},
   });
-  
-  chassis.pid_tuner_enable();  
+
   // Initialize chassis and auton selector
   chassis.initialize();
   ez::as::initialize();
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
-  
-  l_lift.tare_position();
-  lift_pid.exit_condition_set(80, 50, 300, 150, 500, 500);
-}
+
+  l_toggle.tare_position();
+  toggle_move.exit_condition_set(80, 50, 300, 150, 500, 500);
+
+ }
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -260,30 +263,45 @@ void opcontrol() {
     // chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
     // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
     // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade 
-  
-  //For tuning PID functions 
-  /**
-  if(master.get_digital(DIGITAL_DOWN) && master.get_digital(DIGITAL_B)){
-    pid_lift_example();
-  }
-  */
+
+
+
+  r_lift.set_brake_mode(MOTOR_BRAKE_BRAKE);
+  l_lift.set_brake_mode(MOTOR_BRAKE_BRAKE);
 
   // Lift functions
   if(master.get_digital(DIGITAL_L1)){
     l_lift.move(127);
     r_lift.move(127);
   }
+
   else if(master.get_digital(DIGITAL_L2)){
     l_lift.move(-127);
     r_lift.move(-127);
-    }
+  }
   else{
-   l_lift.move(0);
-   r_lift.move(0);
+    l_lift.move(0);
+    r_lift.move(0);
   }
 
   // Claw functions
   claw.button_toggle(master.get_digital(DIGITAL_R1));
+
+  
+  //Side toggle functions
+  if(master.get_digital(DIGITAL_Y)){
+    l_toggle.move(45);
+    r_toggle.move(45);
+  }
+  else if(master.get_digital(DIGITAL_RIGHT)){
+    l_toggle.move(-45);
+    r_toggle.move(-45);
+  }
+  else{
+    l_toggle.move(0);
+    r_toggle.move(0);
+  }
+  
   
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
