@@ -1,9 +1,8 @@
 #pragma once
 
 void default_constants();
-// Example Autons(Tuning)
-/**
-void drive_example(); 
+/** 
+void drive_example();
 void turn_example();
 void drive_and_turn();
 void wait_until_change_speed();
@@ -18,7 +17,5 @@ void odom_boomerang_example();
 void odom_boomerang_injected_pure_pursuit_example();
 void measure_offsets();
 */
-// void pid_lift_example();
-
-// Actual Autons Routes
-void skills();
+// void match_close();
+void match_far();
